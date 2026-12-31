@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy New Year, Sakshi!</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600;700&display=swap');
+
+    :root {
+      --bg1: #0b1026;
+      --bg2: #1b224f;
+      --bg3: #2b1846;
+      --gold: #ffd166;
+      --pink: #ff6b9d;
+      --mint: #7ef9ff;
+      --card: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #snowCanvas, #fireworkCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+    }
+    #fireworkCanvas { z-index: 2; }
+
+    .container {
+      position: relative;
+      z-index: 5;
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+      text-align: center;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #ff6b9d, #ff9a5a);
+      border: none;
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 107, 157, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-size: 0.95rem;
+    }
+
+    .btn:hover { transform: translateY(-2px) scale(1.03); }
+
+    .btn.secondary {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+
+    header, .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 24px 18px;
+      margin-bottom: 28px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    h1 {
+      font-family: 'Dancing Script', cursive;
+      font-size: clamp(2.6rem, 6vw, 4.2rem);
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .subtitle, .section p.desc {
+      font-size: 0.95rem;
+      color: #e4e6ff;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .section h2 {
+      font-size: 1.55rem;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .balloon-area {
+      position: relative;
+      height: 280px;
+      border-radius: 18px;
+      background: rgba(10, 14, 40, 0.45);
+      border: 1px dashed rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .balloon {
+      position: absolute;
+      bottom: -80px;
+      width: 54px;
+      height: 66px;
+      border-radius: 50% 50% 48% 48%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      box-shadow: inset -8px -10px 14px rgba(0,0,0,0.22);
+      animation: floatUp linear forwards;
+      user-select: none;
+    }
+
+    .balloon::after {
+      content: "";
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      width: 2px;
+      height: 16px;
+      background: rgba(255, 255, 255, 0.7);
+      transform: translateX(-50%);
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) translateX(0); opacity: 1; }
+      50% { transform: translateY(-190px) translateX(12px); }
+      100% { transform: translateY(-390px) translateX(-12px); opacity: 0.9; }
+    }
+
+    .surprise-banner {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 209, 102, 0.14);
+      border: 1px solid rgba(255, 209, 102, 0.4);
+      border-radius: 14px;
+      padding: 10px 14px;
+      color: #fff6d6;
+    }
+
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .gift-box {
+      background: linear-gradient(145deg, #e63973, #ff6b9d);
+      border: 2px solid var(--gold);
+      border-radius: 18px;
+      padding: 20px 12px;
+      cursor: pointer;
+      transition: transform 0.25s, background 0.3s;
+      user-select: none;
+    }
+
+    .gift-box:hover { transform: translateY(-6px); }
+    .gift-box.opened {
+      background: linear-gradient(145deg, #2d387a, #4d2e7c);
+      border-color: var(--mint);
+    }
+
+    .gift-emoji { font-size: 2.3rem; display: block; margin-bottom: 6px; }
+    .gift-label { font-size: 0.9rem; font-weight: 600; }
+
+    .game-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+    #flowerCanvas {
+      background: linear-gradient(to bottom, #161d48, #2b2259);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 18px;
+      max-width: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .game-stats { display: flex; gap: 20px; font-weight: 600; color: var(--mint); }
+
+    .books-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      text-align: left;
+    }
+
+    .book-card {
+      background: rgba(255, 255, 255, 0.08);
+      border-left: 5px solid var(--gold);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .book-card h3 { color: var(--gold); font-size: 1.05rem; margin-bottom: 6px; }
+    .book-card p { font-size: 0.88rem; color: #e4e6ff; line-height: 1.5; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 25, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.active { display: flex; }
+
+    .modal {
+      background: linear-gradient(145deg, #1b224f, #361e57);
+      border: 2px solid var(--gold);
+      border-radius: 22px;
+      max-width: 460px;
+      width: 100%;
+      padding: 28px 22px;
+      text-align: center;
+    }
+
+    .modal h3 {
+      font-family: 'Dancing Script', cursive;
+      font-size: 2rem;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .modal p { line-height: 1.65; color: #f4f4ff; margin-bottom: 20px; }
+    footer { font-size: 0.9rem; color: #cfd4ff; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <canvas id="snowCanvas"></canvas>
+  <canvas id="fireworkCanvas"></canvas>
+
+  <div class="container">
+    <div class="top-bar">
+      <button class="btn" id="musicBtn">Play Magical Music</button>
+      <button class="btn secondary" id="fireworkBtn">Launch Firecrackers</button>
+    </div>
+
+    <header>
+      <h1>Happy New Year, Sakshi!</h1>
+      <p class="subtitle">
+        May this new year bring you snowfall of happiness, sparkling firecrackers of joy,
+        cozy nights with your favorite books, and magical success in your <strong>10th Boards</strong>.
+        Tap anywhere in the sky for firecrackers.
+      </p>
+    </header>
+
+    <section class="section">
+      <h2>Pop Balloons for Surprises</h2>
+      <p class="desc">Tap the floating balloons to pop them. (Popped: <span id="balloonCount">0</span>)</p>
+      <div class="balloon-area" id="balloonArea"></div>
+      <div class="surprise-banner" id="balloonMessage">Tap any floating balloon to reveal a surprise.</div>
+    </section>
+
+    <section class="section">
+      <h2>Pop the Gifts for Special Messages</h2>
+      <p class="desc">Open every gift box for your New Year and 10th Boards wishes.</p>
+      <div class="gifts-grid">
+        <div class="gift-box" data-title="10th Boards Magic" data-msg="Sakshi, you are going to shine in your 10th Boards. Trust your hard work, stay calm, and remember every chapter brings you closer to your biggest dreams.">
+          <span class="gift-emoji">GIFT</span>
+          <span class="gift-label">Gift #1: Boards</span>
+        </div>
+        <div class="gift-box" data-title="Magical Dreams" data-msg="Never stop dreaming big. May 2027 turn your most magical dreams into real memories filled with laughter and exciting new adventures.">
+          <span class="gift-emoji">BOW</span>
+          <span class="gift-label">Gift #2: Dreams</span>
+        </div>
+        <div class="gift-box" data-title="Books and Peace" data-msg="May you always find comfort in good books, warm vibes, peaceful music, and friends who make every day feel special.">
+          <span class="gift-emoji">POP</span>
+          <span class="gift-label">Gift #3: Cozy Vibes</span>
+        </div>
+        <div class="gift-box" data-title="Unstoppable You" data-msg="Here is to a year where you believe in yourself a little more every day. Have the happiest New Year, Sakshi.">
+          <span class="gift-emoji">STAR</span>
+          <span class="gift-label">Gift #4: You</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Flower Catcher Basket Game</h2>
+      <p class="desc">Move the basket with your mouse, finger, or Left/Right arrow keys to catch the falling flowers.</p>
+      <div class="game-wrap">
+        <div class="game-stats">
+          <span>Score: <span id="flowerScore">0</span></span>
+          <span>Missed: <span id="flowerMissed">0</span>/5</span>
+        </div>
+        <canvas id="flowerCanvas" width="480" height="320"></canvas>
+        <button class="btn" id="startFlowerBtn">Start / Restart Flower Game</button>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Books, Music and Dreams Corner</h2>
+      <div class="books-grid">
+        <div class="book-card">
+          <h3>Chapter 10: Boards</h3>
+          <p>Study smart, take breaks, listen to soft music, and remember your bright spirit matters most.</p>
+        </div>
+        <div class="book-card">
+          <h3>Soundtrack of 2027</h3>
+          <p>Hit the music button at the top anytime for a soft sparkling music-box melody.</p>
+        </div>
+        <div class="book-card">
+          <h3>Winter Magic</h3>
+          <p>Watch the snow fall and launch firecrackers to celebrate a fresh start.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>Made with friendship and good wishes for Sakshi • Happy New Year</footer>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 id="modalTitle">Surprise</h3>
+      <p id="modalBody"></p>
+      <button class="btn" id="closeModalBtn">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const snowCanvas = document.getElementById('snowCanvas');
+    const sCtx = snowCanvas.getContext('2d');
+    const fireworkCanvas = document.getElementById('fireworkCanvas');
+    const fCtx = fireworkCanvas.getContext('2d');
+
+    function resizeCanvases() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      fireworkCanvas.width = window.innerWidth;
+      fireworkCanvas.height = window.innerHeight;
+    }
+    resizeCanvases();
+    window.addEventListener('resize', resizeCanvases);
+
+    const snowflakes = Array.from({ length: 85 }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 3 + 1.2,
+      d: Math.random() * 1.2 + 0.4,
+      drift: Math.random() * 0.6 - 0.3
+    }));
+
+    function drawSnow() {
+      sCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      sCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+      sCtx.beginPath();
+      for (const f of snowflakes) {
+        sCtx.moveTo(f.x, f.y);
+        sCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        f.y += f.d;
+        f.x += f.drift;
+        if (f.y > snowCanvas.height) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+        if (f.x > snowCanvas.width) f.x = 0;
+        if (f.x < 0) f.x = snowCanvas.width;
+      }
+      sCtx.fill();
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+
+    let particles = [];
+    const fwColors = ['#ffd166', '#ff6b9d', '#7ef9ff', '#b388ff', '#98f5e1', '#ff9f1c'];
+
+    function launchFirework(x, y) {
+      const color = fwColors[Math.floor(Math.random() * fwColors.length)];
+      for (let i = 0; i < 42; i++) {
+        const angle = (Math.PI * 2 * i) / 42 + Math.random() * 0.15;
+        const speed = Math.random() * 4.5 + 1.5;
+        particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1, color,
+          size: Math.random() * 2.5 + 1.5
+        });
+      }
+    }
+
+    function animateFireworks() {
+      fCtx.clearRect(0, 0, fireworkCanvas.width, fireworkCanvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.04; p.alpha -= 0.016;
+        if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+        fCtx.globalAlpha = p.alpha;
+        fCtx.fillStyle = p.color;
+        fCtx.beginPath();
+        fCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fCtx.fill();
+      }
+      fCtx.globalAlpha = 1;
+      requestAnimationFrame(animateFireworks);
+    }
+    animateFireworks();
+
+    document.addEventListener('click', (e) => {
+      if (e.target.tagName !== 'BUTTON' && !e.target.closest('.gift-box') && !e.target.closest('.balloon')) {
+        launchFirework(e.clientX, e.clientY);
+      }
+    });
+
+    document.getElementById('fireworkBtn').addEventListener('click', () => {
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => {
+          launchFirework(
+            Math.random() * (window.innerWidth * 0.8) + window.innerWidth * 0.1,
+            Math.random() * (window.innerHeight * 0.45) + 60
+          );
+        }, i * 250);
+      }
+    });
+
+    const balloonArea = document.getElementById('balloonArea');
+    const balloonMessage = document.getElementById('balloonMessage');
+    const balloonCountEl = document.getElementById('balloonCount');
+    let balloonCount = 0;
+
+    const balloonSurprises = [
+      'You are going to rock your 10th Boards, Sakshi.',
+      'May every page you study feel super easy and clear.',
+      'Wishing you a year full of magical little moments.',
+      'Keep spreading kindness and smiling bright.',
+      'Good music, cozy books, and zero stress ahead.',
+      'May your dreams fly higher than these balloons.',
+      'Lucky to have a friend as awesome as you.'
+    ];
+    const balloonColors = ['#ff6b9d', '#ffd166', '#7ef9ff', '#b388ff', '#ff9a5a', '#6ef2a5'];
+
+    function spawnBalloon() {
+      const b = document.createElement('div');
+      b.className = 'balloon';
+      b.style.background = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+      b.style.left = Math.random() * (balloonArea.clientWidth - 60) + 'px';
+      const duration = Math.random() * 4 + 6;
+      b.style.animationDuration = duration + 's';
+      b.textContent = 'POP';
+
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        balloonCount++;
+        balloonCountEl.textContent = balloonCount;
+        balloonMessage.textContent = balloonSurprises[Math.floor(Math.random() * balloonSurprises.length)];
+        launchFirework(e.clientX, e.clientY);
+        b.remove();
+      });
+
+      balloonArea.appendChild(b);
+      setTimeout(() => { if (b.parentNode) b.remove(); }, duration * 1000);
+    }
+
+    for (let i = 0; i < 4; i++) setTimeout(spawnBalloon, i * 600);
+    setInterval(spawnBalloon, 1400);
+
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+
+    document.querySelectorAll('.gift-box').forEach((box) => {
+      box.addEventListener('click', () => {
+        box.classList.add('opened');
+        box.querySelector('.gift-emoji').textContent = 'OPEN';
+        modalTitle.textContent = box.dataset.title;
+        modalBody.textContent = box.dataset.msg;
+        modalBackdrop.classList.add('active');
+        launchFirework(window.innerWidth / 2, window.innerHeight / 3);
+      });
+    });
+
+    document.getElementById('closeModalBtn').addEventListener('click', () => modalBackdrop.classList.remove('active'));
+    modalBackdrop.addEventListener('click', (e) => { if (e.target === modalBackdrop) modalBackdrop.classList.remove('active'); });
+
+    const fc = document.getElementById('flowerCanvas');
+    const fctx = fc.getContext('2d');
+    const flowerScoreEl = document.getElementById('flowerScore');
+    const flowerMissedEl = document.getElementById('flowerMissed');
+    const startFlowerBtn = document.getElementById('startFlowerBtn');
+
+    let basketX = fc.width / 2 - 40;
+    const basketW = 80, basketH = 22;
+    let flowers = [], flowerScore = 0, flowerMissed = 0, gameRunning = false, spawnTimer = null;
+
+    const flowerPalettes = [
+      { petal: '#ff6b9d', center: '#ffd166' },
+      { petal: '#ff9ebb', center: '#fff3b0' },
+      { petal: '#c77dff', center: '#ffd166' },
+      { petal: '#ff8fab', center: '#ffe66d' },
+      { petal: '#7ef9ff', center: '#fff1a8' }
+    ];
+
+    function drawFlower(ctx, x, y, radius, palette, rotation) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rotation);
+      ctx.fillStyle = palette.petal;
+      for (let p = 0; p < 5; p++) {
+        const angle = (Math.PI * 2 * p) / 5;
+        ctx.beginPath();
+        ctx.ellipse(
+          Math.cos(angle) * radius * 0.75,
+          Math.sin(angle) * radius * 0.75,
+          radius * 0.58, radius * 0.36, angle, 0, Math.PI * 2
+        );
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * 0.38, 0, Math.PI * 2);
+      ctx.fillStyle = palette.center;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBasketAndFlowers() {
+      fctx.clearRect(0, 0, fc.width, fc.height);
+      fctx.fillStyle = '#d4a373';
+      fctx.strokeStyle = '#ffd166';
+      fctx.lineWidth = 2;
+      fctx.beginPath();
+      fctx.roundRect(basketX, fc.height - 34, basketW, basketH, [4, 4, 14, 14]);
+      fctx.fill();
+      fctx.stroke();
+
+      for (let i = flowers.length - 1; i >= 0; i--) {
+        const fl = flowers[i];
+        fl.y += fl.speed;
+        fl.rot += 0.03;
+        drawFlower(fctx, fl.x, fl.y, 13, fl.palette, fl.rot);
+
+        if (fl.y >= fc.height - 38 && fl.y <= fc.height - 10 && fl.x >= basketX - 6 && fl.x <= basketX + basketW + 6) {
+          flowerScore++;
+          flowerScoreEl.textContent = flowerScore;
+          flowers.splice(i, 1);
+          continue;
+        }
+
+        if (fl.y > fc.height + 16) {
+          flowerMissed++;
+          flowerMissedEl.textContent = flowerMissed;
+          flowers.splice(i, 1);
+          if (flowerMissed >= 5) {
+            gameRunning = false;
+            clearInterval(spawnTimer);
+            fctx.fillStyle = 'rgba(0,0,0,0.65)';
+            fctx.fillRect(0, 0, fc.width, fc.height);
+            fctx.fillStyle = '#ffd166';
+            fctx.font = 'bold 24px Poppins, sans-serif';
+            fctx.textAlign = 'center';
+            fctx.fillText(`Game Over! Score: ${flowerScore}`, fc.width / 2, fc.height / 2);
+            return;
+          }
+        }
+      }
+      if (gameRunning) requestAnimationFrame(drawBasketAndFlowers);
+    }
+
+    function startFlowerGame() {
+      flowerScore = 0; flowerMissed = 0; flowers = [];
+      flowerScoreEl.textContent = 0; flowerMissedEl.textContent = 0;
+      gameRunning = true;
+      clearInterval(spawnTimer);
+      spawnTimer = setInterval(() => {
+        if (!gameRunning) return;
+        flowers.push({
+          x: Math.random() * (fc.width - 40) + 20,
+          y: -14,
+          speed: Math.random() * 1.8 + 1.8,
+          rot: Math.random() * Math.PI * 2,
+          palette: flowerPalettes[Math.floor(Math.random() * flowerPalettes.length)]
+        });
+      }, 950);
+      drawBasketAndFlowers();
+    }
+
+    startFlowerBtn.addEventListener('click', startFlowerGame);
+
+    function moveBasketTo(clientX) {
+      const rect = fc.getBoundingClientRect();
+      const x = (clientX - rect.left) * (fc.width / rect.width);
+      basketX = Math.max(0, Math.min(fc.width - basketW, x - basketW / 2));
+    }
+
+    fc.addEventListener('mousemove', (e) => moveBasketTo(e.clientX));
+    fc.addEventListener('touchmove', (e) => { e.preventDefault(); moveBasketTo(e.touches[0].clientX); }, { passive: false });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') basketX = Math.max(0, basketX - 24);
+      if (e.key === 'ArrowRight') basketX = Math.min(fc.width - basketW, basketX + 24);
+    });
+    drawBasketAndFlowers();
+
+    let audioCtx = null, musicInterval = null, isPlaying = false, noteIdx = 0;
+    const melody = [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46];
+    const musicBtn = document.getElementById('musicBtn');
+
+    function playNote() {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(melody[noteIdx % melody.length], audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.7);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + 0.72);
+      noteIdx++;
+    }
+
+    musicBtn.addEventListener('click', () => {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (isPlaying) {
+        clearInterval(musicInterval); isPlaying = false; musicBtn.textContent = 'Play Magical Music';
+      } else {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        playNote(); musicInterval = setInterval(playNote, 520); isPlaying = true; musicBtn.textContent = 'Pause Music';
+      }
+    });
+  </script>
+</body>
+</html>
